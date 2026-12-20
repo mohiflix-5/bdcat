@@ -1,0 +1,6 @@
+{
+  "name": "Bdcat",
+  "description": "1-on-1 random video chat platform built for fast, direct human connections.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
