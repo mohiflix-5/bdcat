@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { CameraFilterPicker, type CameraFilter } from './components/CameraFilterPicker';
 import { GuidelinesGateModal } from './components/GuidelinesGateModal';
 import { LandingScreen } from './components/LandingScreen';
 import { ReportModal } from './components/ReportModal';
@@ -47,6 +48,7 @@ export default function App() {
   );
   const [isSafetyOpen, setIsSafetyOpen] = useState<boolean>(false);
   const [isReportOpen, setIsReportOpen] = useState<boolean>(false);
+  const [cameraFilter, setCameraFilter] = useState<CameraFilter>('none');
 
   const {
     localStream,
@@ -119,7 +121,40 @@ export default function App() {
   }, [selectedInterests, startCall]);
 
   return (
-    <div data-app-view={inCall ? 'call' : 'landing'}>
+    <div data-app-view={inCall ? 'call' : 'landing'} data-camera-filter={cameraFilter}>
+      <style>{`
+        [data-camera-filter="bright"] video[aria-label="Local camera preview"],
+        [data-camera-filter="bright"] div[aria-label^="Your camera preview"] video {
+          filter: brightness(1.14) contrast(1.06) saturate(1.18);
+        }
+        [data-camera-filter="warm"] video[aria-label="Local camera preview"],
+        [data-camera-filter="warm"] div[aria-label^="Your camera preview"] video {
+          filter: sepia(0.22) saturate(1.2) brightness(1.04);
+        }
+        [data-camera-filter="bw"] video[aria-label="Local camera preview"],
+        [data-camera-filter="bw"] div[aria-label^="Your camera preview"] video {
+          filter: grayscale(1) contrast(1.08);
+        }
+        [data-camera-filter="vintage"] video[aria-label="Local camera preview"],
+        [data-camera-filter="vintage"] div[aria-label^="Your camera preview"] video {
+          filter: sepia(0.42) contrast(1.08) saturate(0.82);
+        }
+        [data-camera-filter="cool"] video[aria-label="Local camera preview"],
+        [data-camera-filter="cool"] div[aria-label^="Your camera preview"] video {
+          filter: hue-rotate(12deg) saturate(1.08) brightness(1.03);
+        }
+        [data-camera-filter="dreamy"] video[aria-label="Local camera preview"],
+        [data-camera-filter="dreamy"] div[aria-label^="Your camera preview"] video {
+          filter: brightness(1.08) saturate(1.18) contrast(0.92);
+        }
+        video[aria-label="Local camera preview"],
+        div[aria-label^="Your camera preview"] video {
+          transition: filter 180ms ease;
+        }
+      `}</style>
+
+      <CameraFilterPicker value={cameraFilter} onChange={setCameraFilter} />
+
       {inCall ? (
         <VideoStage
           localStream={localStream}
