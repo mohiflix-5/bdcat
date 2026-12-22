@@ -54,6 +54,7 @@ export interface UseWebRTCReturn {
   enterCallStageDirectly: (interests: string[]) => void;
   nextPartner: () => Promise<void>;
   endCall: () => Promise<void>;
+  setOutgoingVideoTrack: (track: MediaStreamTrack | null) => void;
   submitReport: (
     reason: string,
     details: string
@@ -101,6 +102,9 @@ function classifyMediaError(err: unknown): MediaErrorState {
 export function useWebRTC(): UseWebRTCReturn {
   const selfUidRef = useRef<string>(createClientId());
   const localStreamRef = useRef<MediaStream | null>(null);
+  const outgoingVideoTrackRef = useRef<MediaStreamTrack | null>(null);
+  // Share one in-flight media request across effects, retries and the Start button.
+  const mediaRequestRef = useRef<Promise<MediaStream | null> | null>(null);
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const unsubsRef = useRef<Unsubscribe[]>([]);
   const activeRoomIdRef = useRef<string | null>(null);
@@ -257,60 +261,106 @@ export function useWebRTC(): UseWebRTCReturn {
 
   const initLocalMedia = useCallback(
     async (mode: 'user' | 'environment' = facingMode): Promise<MediaStream | null> => {
+      // Reuse a healthy stream instead of reopening the device on every call.
+      const existingStream = localStreamRef.current;
+      if (
+        existingStream &&
+        existingStream.getVideoTracks().some((track) => track.readyState === 'live') &&
+        existingStream.getAudioTracks().some((track) => track.readyState === 'live')
+      ) {
+        return existingStream;
+      }
+
+      // App startup, Start Call and Retry can happen close together. All callers
+      // must await the same getUserMedia request rather than opening parallel prompts.
+      if (mediaRequestRef.current) {
+        return mediaRequestRef.current;
+      }
+
       if (
         typeof navigator === 'undefined' ||
         !navigator.mediaDevices ||
         !navigator.mediaDevices.getUserMedia
       ) {
-        setMediaError({
-          type: 'device',
+        const error = {
+          type: 'device' as const,
           message:
-            'Media capture is unavailable in this browser context. Use HTTPS or a supported browser.',
-        });
+            'Camera and microphone access requires HTTPS (or localhost) and a supported browser.',
+        };
+        setMediaError(error);
         return null;
       }
 
       setIsRequestingMedia(true);
       setMediaError(null);
 
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: mode,
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-          },
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
-        });
+      const request = (async (): Promise<MediaStream | null> => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: mode,
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            },
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true,
+            },
+          });
 
-        // Preserve user's current mute/camera preferences on the new stream
-        stream.getAudioTracks().forEach((t) => {
-          t.enabled = !isMicMuted;
-        });
-        stream.getVideoTracks().forEach((t) => {
-          t.enabled = !isCameraOff;
-        });
+          if (!stream.getVideoTracks().length || !stream.getAudioTracks().length) {
+            stream.getTracks().forEach((track) => track.stop());
+            throw new Error('Required camera or microphone track was not provided.');
+          }
 
-        if (localStreamRef.current) {
-          localStreamRef.current.getTracks().forEach((track) => track.stop());
+          // Preserve the user's current mute/camera preferences on the new stream.
+          stream.getAudioTracks().forEach((track) => {
+            track.enabled = !isMicMuted;
+          });
+          stream.getVideoTracks().forEach((track) => {
+            track.enabled = !isCameraOff;
+          });
+
+          const previousStream = localStreamRef.current;
+          if (previousStream && previousStream !== stream) {
+            previousStream.getTracks().forEach((track) => track.stop());
+          }
+
+          localStreamRef.current = stream;
+          setLocalStream(stream);
+          return stream;
+        } catch (err) {
+          setMediaError(classifyMediaError(err));
+          return null;
+        } finally {
+          setIsRequestingMedia(false);
         }
+      })();
 
-        localStreamRef.current = stream;
-        setLocalStream(stream);
-        setIsRequestingMedia(false);
-        return stream;
-      } catch (err) {
-        setMediaError(classifyMediaError(err));
-        setIsRequestingMedia(false);
-        return null;
+      mediaRequestRef.current = request;
+      try {
+        return await request;
+      } finally {
+        if (mediaRequestRef.current === request) {
+          mediaRequestRef.current = null;
+        }
       }
     },
     [facingMode, isCameraOff, isMicMuted]
   );
+
+  const setOutgoingVideoTrack = useCallback((track: MediaStreamTrack | null) => {
+    outgoingVideoTrackRef.current = track;
+    const pc = peerConnectionRef.current;
+    if (!pc || !track) return;
+    const sender = pc.getSenders().find((item) => item.track?.kind === 'video');
+    if (sender) {
+      void sender.replaceTrack(track).catch((error) =>
+        console.warn('Could not replace outgoing video track:', error)
+      );
+    }
+  }, []);
 
   const toggleMic = useCallback(() => {
     setIsMicMuted((prev) => {
@@ -341,21 +391,42 @@ export function useWebRTC(): UseWebRTCReturn {
   }, []);
 
   const flipCamera = useCallback(async () => {
+    const nextMode: 'user' | 'environment' =
+      facingMode === 'user' ? 'environment' : 'user';
+
+    // Wait for initial preview/startup access to finish before switching cameras.
+    if (mediaRequestRef.current) {
+      await mediaRequestRef.current;
+    }
+
+    const currentStream = localStreamRef.current;
+    if (!currentStream) {
+      // A video-only stream here would make Start Call think the microphone
+      // already exists. Initialize both tracks when no complete stream is active.
+      const stream = await initLocalMedia(nextMode);
+      if (stream) {
+        setFacingMode(nextMode);
+        setIsMirrored(nextMode === 'user');
+      }
+      return;
+    }
+
     if (
       typeof navigator === 'undefined' ||
       !navigator.mediaDevices ||
       !navigator.mediaDevices.getUserMedia
     ) {
+      setMediaError({
+        type: 'device',
+        message: 'Camera switching is unavailable in this browser context. Use HTTPS or localhost.',
+      });
       return;
     }
-
-    const nextMode: 'user' | 'environment' =
-      facingMode === 'user' ? 'environment' : 'user';
 
     try {
       const videoStream = await navigator.mediaDevices.getUserMedia({
         video: {
-          facingMode: nextMode,
+          facingMode: { exact: nextMode },
           width: { ideal: 1280 },
           height: { ideal: 720 },
         },
@@ -363,27 +434,23 @@ export function useWebRTC(): UseWebRTCReturn {
       });
 
       const newVideoTrack = videoStream.getVideoTracks()[0];
-      if (!newVideoTrack) return;
-
-      newVideoTrack.enabled = !isCameraOff;
-
-      const currentStream = localStreamRef.current;
-      if (currentStream) {
-        const oldVideoTracks = currentStream.getVideoTracks();
-        oldVideoTracks.forEach((oldTrack) => {
-          currentStream.removeTrack(oldTrack);
-          oldTrack.stop();
-        });
-        currentStream.addTrack(newVideoTrack);
-
-        // Trigger React ref update cleanly
-        setLocalStream(new MediaStream(currentStream.getTracks()));
-      } else {
-        localStreamRef.current = videoStream;
-        setLocalStream(videoStream);
+      if (!newVideoTrack) {
+        videoStream.getTracks().forEach((track) => track.stop());
+        throw new Error('The selected camera did not provide a video track.');
       }
 
-      // Swap track seamlessly inside active RTCPeerConnection
+      newVideoTrack.enabled = !isCameraOff;
+      const oldVideoTracks = currentStream.getVideoTracks();
+      oldVideoTracks.forEach((oldTrack) => {
+        currentStream.removeTrack(oldTrack);
+        oldTrack.stop();
+      });
+      currentStream.addTrack(newVideoTrack);
+
+      // Keep React state and the stream used by WebRTC in sync.
+      localStreamRef.current = currentStream;
+      setLocalStream(new MediaStream(currentStream.getTracks()));
+
       const pc = peerConnectionRef.current;
       if (pc) {
         const videoSender = pc
@@ -396,10 +463,12 @@ export function useWebRTC(): UseWebRTCReturn {
 
       setFacingMode(nextMode);
       setIsMirrored(nextMode === 'user');
-    } catch {
-      // Device may only have one camera; ignore gracefully
+      setMediaError(null);
+    } catch (err) {
+      // Keep the current working camera stream if the requested camera is unavailable.
+      console.warn('Could not switch camera:', err);
     }
-  }, [facingMode, isCameraOff]);
+  }, [facingMode, initLocalMedia, isCameraOff]);
 
   const flushPendingIceCandidates = useCallback(async (pc: RTCPeerConnection) => {
     if (!remoteDescSetRef.current) return;
@@ -424,11 +493,12 @@ export function useWebRTC(): UseWebRTCReturn {
       const incomingStream = new MediaStream();
 
       if (localStreamRef.current) {
-        localStreamRef.current.getTracks().forEach((track) => {
-          if (localStreamRef.current) {
-            pc.addTrack(track, localStreamRef.current);
-          }
-        });
+        localStreamRef.current.getAudioTracks().forEach((track) =>
+          pc.addTrack(track, localStreamRef.current!)
+        );
+        const videoTrack =
+          outgoingVideoTrackRef.current ?? localStreamRef.current.getVideoTracks()[0];
+        if (videoTrack) pc.addTrack(videoTrack, new MediaStream([videoTrack]));
       }
 
       pc.ontrack = (event) => {
@@ -756,11 +826,10 @@ export function useWebRTC(): UseWebRTCReturn {
 
   const startCall = useCallback(
     async (interests: string[]) => {
-      if (!localStreamRef.current) {
-        const stream = await initLocalMedia();
-        if (!stream) {
-          return;
-        }
+      // initLocalMedia reuses a healthy stream and repairs a missing/ended one.
+      const stream = await initLocalMedia();
+      if (!stream) {
+        return;
       }
       setSignalingError(null);
       setStatus('searching');
@@ -853,5 +922,6 @@ export function useWebRTC(): UseWebRTCReturn {
     nextPartner,
     endCall,
     submitReport,
+    setOutgoingVideoTrack,
   };
 }
