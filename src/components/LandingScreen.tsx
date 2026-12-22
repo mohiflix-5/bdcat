@@ -122,7 +122,7 @@ export function LandingScreen({
                   </div>
                 )}
 
-                {/* Requesting media initial state */}
+                {/* Ask for media access only after an explicit tap */}
                 {!mediaError && !localStream && !isCameraOff && (
                   <div className="absolute inset-x-0 top-0 bottom-16 flex flex-col items-center justify-center gap-3 bg-[#13161B] text-[#8B929E] p-6 text-center">
                     <div className="w-12 h-12 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center">
@@ -131,8 +131,17 @@ export function LandingScreen({
                     <p className="text-sm font-medium text-[#F3F4F6]">
                       {isRequestingMedia
                         ? 'Checking camera & microphone…'
-                        : 'Camera preview ready'}
+                        : 'Enable camera and microphone to continue'}
                     </p>
+                    {!isRequestingMedia && (
+                      <button
+                        type="button"
+                        onClick={onRetryMedia}
+                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-[#051B11] text-sm font-semibold transition-colors cursor-pointer"
+                      >
+                        Enable Camera &amp; Microphone
+                      </button>
+                    )}
                   </div>
                 )}
 
