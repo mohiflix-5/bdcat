@@ -6,6 +6,7 @@ import { ReportModal } from './components/ReportModal';
 import { SafetyModal } from './components/SafetyModal';
 import { VideoStage } from './components/VideoStage';
 import { useWebRTC } from './hooks/useWebRTC';
+import { useMakeupCamera } from './hooks/useMakeupCamera';
 import {
   GUIDELINES_STORAGE_KEY,
   INTERESTS_STORAGE_KEY,
@@ -74,6 +75,8 @@ export default function App() {
     endCall,
     submitReport,
   } = useWebRTC();
+
+  const displayStream = useMakeupCamera(localStream, cameraFilter);
 
   // Support ?autostart=1 for immediate jump to active video stage
   useEffect(() => {
@@ -177,7 +180,7 @@ export default function App() {
 
       {inCall ? (
         <VideoStage
-          localStream={localStream}
+          localStream={displayStream}
           remoteStream={remoteStream}
           status={status}
           durationSeconds={durationSeconds}
@@ -198,7 +201,7 @@ export default function App() {
         />
       ) : (
         <LandingScreen
-          localStream={localStream}
+          localStream={displayStream}
           isMicMuted={isMicMuted}
           isCameraOff={isCameraOff}
           isMirrored={isMirrored}
