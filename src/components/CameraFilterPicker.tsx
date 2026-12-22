@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 export type CameraFilter =
   | 'none'
@@ -47,7 +47,7 @@ export function CameraFilterPicker({ value, onChange }: CameraFilterPickerProps)
         aria-label={isOpen ? 'Close camera filters' : 'Open camera filters'}
         className="min-h-10 px-3.5 rounded-xl border border-white/15 bg-[#11151B]/95 text-white shadow-lg backdrop-blur-md inline-flex items-center gap-2 text-xs sm:text-sm font-semibold hover:bg-[#202630] transition-colors"
       >
-        {isOpen ? <X className="w-4 h-4" /> : <Sparkles className="w-4 h-4 text-emerald-300" />}
+        {isOpen ? <X className="w-4 h-4" /> : <span aria-hidden="true" className="text-base leading-none">✨</span>}
         {isOpen ? 'Close' : 'Filters'}
       </button>
 
