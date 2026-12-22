@@ -51,6 +51,7 @@ export function useMakeupCamera(source: MediaStream | null, look: MakeupLook) {
     canvas.height = 720;
     canvasRef.current = canvas;
     const ctx = canvas.getContext('2d', { alpha: false });
+    const isMakeup = ['soft-glam', 'rosy-glow', 'golden-glam', 'k-beauty', 'rose-matte'].includes(look);
     if (!ctx) return;
 
     const output = canvas.captureStream(24);
@@ -61,8 +62,14 @@ export function useMakeupCamera(source: MediaStream | null, look: MakeupLook) {
       if (stopped) return;
       if (video.readyState >= 2) {
         const w = canvas.width, h = canvas.height;
-        ctx.drawImage(video, 0, 0, w, h);
-        if (look !== 'none' && landmarker) {
+        const sourceVideoTrack = source.getVideoTracks()[0];
+        if (!sourceVideoTrack?.enabled) {
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, w, h);
+        } else {
+          ctx.drawImage(video, 0, 0, w, h);
+        }
+        if (sourceVideoTrack?.enabled && isMakeup && landmarker) {
           try {
             const result = landmarker.detectForVideo(video, performance.now());
             const face = result.faceLandmarks?.[0];
@@ -85,7 +92,7 @@ export function useMakeupCamera(source: MediaStream | null, look: MakeupLook) {
             }
           } catch { /* Keep the camera flowing if face detection drops a frame. */ }
         }
-        if (look === 'bright' || look === 'soft-glam' || look === 'k-beauty') {
+        if (sourceVideoTrack?.enabled && (look === 'bright' || look === 'soft-glam' || look === 'k-beauty')) {
           ctx.save();
           ctx.globalCompositeOperation = 'screen';
           ctx.fillStyle = 'rgba(255,220,220,.055)';
