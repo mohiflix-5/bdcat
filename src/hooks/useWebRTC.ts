@@ -451,7 +451,8 @@ export function useWebRTC(): UseWebRTCReturn {
       setIsMirrored(nextMode === 'user');
       setMediaError(null);
     } catch (err) {
-      setMediaError(classifyMediaError(err));
+      // Keep the current working camera stream if the requested camera is unavailable.
+      console.warn('Could not switch camera:', err);
     }
   }, [facingMode, initLocalMedia, isCameraOff]);
 
