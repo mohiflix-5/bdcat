@@ -130,13 +130,16 @@ export function useMakeupCamera(source: MediaStream | null, look: CameraFilter) 
     let output: MediaStream | null = null;
     let landmarker: Landmarker | null = null;
     let loading = false;
-    let lastDetectionAt = 0;
+    let nextDetectionAt = 0;
+    // Skin softening scales the face down and back up, far cheaper than ctx.filter blur.
+    const soft = document.createElement('canvas');
+    const softCtx = soft.getContext('2d')!;
     let cachedFace: Landmark[] | null = null;
 
     const resize = () => {
       const sourceWidth = video.videoWidth || 640;
       const sourceHeight = video.videoHeight || 480;
-      const scale = Math.min(1, 1280 / Math.max(sourceWidth, sourceHeight));
+      const scale = Math.min(1, 640 / Math.max(sourceWidth, sourceHeight));
       const width = Math.max(1, Math.round(sourceWidth * scale));
       const height = Math.max(1, Math.round(sourceHeight * scale));
       // Follows phone rotation without stretching the picture.
@@ -181,13 +184,14 @@ export function useMakeupCamera(source: MediaStream | null, look: CameraFilter) 
       }
 
       const now = performance.now();
-      if (now - lastDetectionAt >= 66) {
-        lastDetectionAt = now;
-        try {
+      if (now >= nextDetectionAt) {
+                try {
           cachedFace = landmarker.detectForVideo(video, now).faceLandmarks?.[0] ?? null;
         } catch {
           // Keep the previous landmarks if detection skips a frame.
         }
+        const cost = performance.now() - now;
+        nextDetectionAt = now + Math.max(100, cost * 4);
       }
 
       if (cachedFace) {
@@ -197,10 +201,11 @@ export function useMakeupCamera(source: MediaStream | null, look: CameraFilter) 
           tracePolygon(ctx, cachedFace, FACE_OVAL, width, height);
           ctx.clip();
           ctx.globalAlpha = 0.5;
-          ctx.filter = 'blur(4px)'; // ignored where unsupported
-          ctx.drawImage(frame, 0, 0, width, height);
+          soft.width = Math.round(width / 3);
+          soft.height = Math.round(height / 3);
+          softCtx.drawImage(frame, 0, 0, soft.width, soft.height);
+          ctx.drawImage(soft, 0, 0, width, height);
           ctx.restore();
-          ctx.filter = 'none';
 
           const lipstick = look === 'golden-glam'
             ? 'rgba(185,15,55,.75)'
