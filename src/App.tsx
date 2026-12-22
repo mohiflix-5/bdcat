@@ -85,8 +85,6 @@ export default function App() {
     return () => setOutgoingVideoTrack(null);
   }, [displayStream, setOutgoingVideoTrack]);
 
-  useEffect(() => {\n    const processedTrack = displayStream?.getVideoTracks()[0] ?? null;\n    setOutgoingVideoTrack(processedTrack);\n    return () => setOutgoingVideoTrack(null);\n  }, [displayStream, setOutgoingVideoTrack]);
-
   // Support ?autostart=1 for immediate jump to active video stage
   useEffect(() => {
     if (autostart) {
