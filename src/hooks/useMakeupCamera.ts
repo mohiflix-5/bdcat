@@ -4,7 +4,7 @@ import type { CameraFilter } from '../components/CameraFilterPicker';
 type MakeupLook = CameraFilter;
 
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
-const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
+const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm';
 
 const LIP = [61, 146, 78, 91, 181, 84, 17, 314, 405, 321, 375, 291, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95, 78, 191];
 const LEFT_CHEEK = [50, 101, 118, 117, 123, 147, 187, 205, 36];
@@ -101,12 +101,20 @@ export function useMakeupCamera(source: MediaStream | null, look: MakeupLook) {
         await video.play();
         const vision = await import('@mediapipe/tasks-vision');
         const fileset = await vision.FilesetResolver.forVisionTasks(WASM_URL);
-        landmarker = await vision.FaceLandmarker.createFromOptions(fileset, {
-          baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' },
-          runningMode: 'VIDEO',
+        const options = {
+          baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' as const },
+          runningMode: 'VIDEO' as const,
           numFaces: 1,
           outputFaceBlendshapes: false,
-        });
+        };
+        try {
+          landmarker = await vision.FaceLandmarker.createFromOptions(fileset, options);
+        } catch {
+          landmarker = await vision.FaceLandmarker.createFromOptions(fileset, {
+            ...options,
+            baseOptions: { modelAssetPath: MODEL_URL, delegate: 'CPU' },
+          });
+        }
       } catch (error) {
         console.warn('Makeup face tracking unavailable; camera video will continue without tracked makeup.', error);
       }
