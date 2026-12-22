@@ -60,18 +60,18 @@ export function LandingScreen({
   }, [localStream, isCameraOff]);
 
   return (
-    <div className="min-h-[100dvh] bg-[#0B0D10] text-[#F3F4F6] flex flex-col">
+    <div className="min-h-[100dvh] bg-[#0D0A12] text-[#F7F2EA] flex flex-col">
       <header className="w-full border-b border-white/[0.08]">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           <BdcatLogo />
 
           <div className="flex items-center gap-3.5 sm:gap-7 shrink-0">
             <div
-              className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm text-[#8B929E] whitespace-nowrap"
+              className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm text-[#A49DB0] whitespace-nowrap"
               aria-label="Live now"
             >
               <span
-                className="w-2 h-2 rounded-full bg-[#10B981] shrink-0"
+                className="w-2 h-2 rounded-full bg-[#E3C48D] shrink-0"
                 aria-hidden="true"
               />
               <span>Live now</span>
@@ -80,7 +80,7 @@ export function LandingScreen({
             <button
               type="button"
               onClick={onOpenSafety}
-              className="min-h-[44px] flex items-center text-[11px] sm:text-sm font-medium text-[#8B929E] hover:text-[#F3F4F6] hover:underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[44px] flex items-center text-[11px] sm:text-sm font-medium text-[#A49DB0] hover:text-[#F7F2EA] hover:underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               Safety &amp; Guidelines
             </button>
@@ -93,7 +93,7 @@ export function LandingScreen({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Local camera preview stage */}
             <div className="lg:col-span-7">
-              <div className="relative min-h-[300px] sm:min-h-0 aspect-[4/3] sm:aspect-video w-full rounded-2xl bg-[#13161B] border border-white/[0.08] overflow-hidden shadow-2xl">
+              <div className="relative min-h-[300px] sm:min-h-0 aspect-[4/3] sm:aspect-video w-full rounded-2xl bg-[#17131F] border border-white/[0.08] overflow-hidden shadow-2xl">
                 {localStream && !isCameraOff && !mediaError ? (
                   <video
                     ref={previewVideoRef}
@@ -109,30 +109,39 @@ export function LandingScreen({
 
                 {/* Camera off state */}
                 {!mediaError && isCameraOff && (
-                  <div className="absolute inset-x-0 top-0 bottom-16 flex flex-col items-center justify-center gap-2.5 bg-[#13161B] text-[#8B929E] p-6">
+                  <div className="absolute inset-x-0 top-0 bottom-16 flex flex-col items-center justify-center gap-2.5 bg-[#17131F] text-[#A49DB0] p-6">
                     <div className="w-12 h-12 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center">
                       <VideoOff className="w-5 h-5" aria-hidden="true" />
                     </div>
-                    <p className="text-sm font-medium text-[#F3F4F6]">
+                    <p className="text-sm font-medium text-[#F7F2EA]">
                       Camera is off
                     </p>
-                    <p className="text-xs text-[#8B929E]">
+                    <p className="text-xs text-[#A49DB0]">
                       Turn your camera back on anytime below.
                     </p>
                   </div>
                 )}
 
-                {/* Requesting media initial state */}
+                {/* Ask for media access only after an explicit tap */}
                 {!mediaError && !localStream && !isCameraOff && (
-                  <div className="absolute inset-x-0 top-0 bottom-16 flex flex-col items-center justify-center gap-3 bg-[#13161B] text-[#8B929E] p-6 text-center">
+                  <div className="absolute inset-x-0 top-0 bottom-16 flex flex-col items-center justify-center gap-3 bg-[#17131F] text-[#A49DB0] p-6 text-center">
                     <div className="w-12 h-12 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center">
-                      <Video className="w-5 h-5 text-[#10B981]" aria-hidden="true" />
+                      <Video className="w-5 h-5 text-[#E3C48D]" aria-hidden="true" />
                     </div>
-                    <p className="text-sm font-medium text-[#F3F4F6]">
+                    <p className="text-sm font-medium text-[#F7F2EA]">
                       {isRequestingMedia
                         ? 'Checking camera & microphone…'
-                        : 'Camera preview ready'}
+                        : 'Enable camera and microphone to continue'}
                     </p>
+                    {!isRequestingMedia && (
+                      <button
+                        type="button"
+                        onClick={onRetryMedia}
+                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#E3C48D] hover:bg-[#D2AD6E] text-[#1E1508] text-sm font-semibold transition-colors cursor-pointer"
+                      >
+                        Enable Camera &amp; Microphone
+                      </button>
+                    )}
                   </div>
                 )}
 
@@ -140,23 +149,23 @@ export function LandingScreen({
                 {mediaError && (
                   <div
                     role="alert"
-                    className="absolute inset-x-0 top-0 bottom-16 flex flex-col items-center justify-center gap-3 bg-[#13161B] px-5 py-4 text-center"
+                    className="absolute inset-x-0 top-0 bottom-16 flex flex-col items-center justify-center gap-3 bg-[#17131F] px-5 py-4 text-center"
                   >
                     <div className="w-11 h-11 rounded-full bg-red-500/10 border border-red-500/25 flex items-center justify-center shrink-0">
                       <CameraOff className="w-5 h-5 text-[#EF4444]" aria-hidden="true" />
                     </div>
                     <div className="max-w-sm space-y-1">
-                      <p className="text-sm font-semibold text-[#F3F4F6]">
+                      <p className="text-sm font-semibold text-[#F7F2EA]">
                         Camera or mic unavailable
                       </p>
-                      <p className="text-xs text-[#8B929E] leading-relaxed">
+                      <p className="text-xs text-[#A49DB0] leading-relaxed">
                         {mediaError.message}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={onRetryMedia}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-[#F7F2EA] text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                       Retry Camera &amp; Mic
@@ -175,7 +184,7 @@ export function LandingScreen({
                       className={`min-h-[44px] min-w-[44px] px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-medium border transition-colors cursor-pointer ${
                         isMicMuted
                           ? 'bg-[#EF4444]/20 border-[#EF4444]/40 text-red-200 hover:bg-[#EF4444]/30'
-                          : 'bg-[#13161B]/85 border-white/[0.12] text-[#F3F4F6] hover:bg-[#191D24]'
+                          : 'bg-[#17131F]/85 border-white/[0.12] text-[#F7F2EA] hover:bg-[#201A2A]'
                       }`}
                     >
                       {isMicMuted ? (
@@ -196,7 +205,7 @@ export function LandingScreen({
                       className={`min-h-[44px] min-w-[44px] px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-medium border transition-colors cursor-pointer ${
                         isCameraOff
                           ? 'bg-[#EF4444]/20 border-[#EF4444]/40 text-red-200 hover:bg-[#EF4444]/30'
-                          : 'bg-[#13161B]/85 border-white/[0.12] text-[#F3F4F6] hover:bg-[#191D24]'
+                          : 'bg-[#17131F]/85 border-white/[0.12] text-[#F7F2EA] hover:bg-[#201A2A]'
                       }`}
                     >
                       {isCameraOff ? (
@@ -217,8 +226,8 @@ export function LandingScreen({
                     aria-pressed={isMirrored}
                     className={`min-h-[44px] px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                       isMirrored
-                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                        : 'bg-[#13161B]/85 border-white/[0.12] text-[#8B929E] hover:text-[#F3F4F6]'
+                        ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                        : 'bg-[#17131F]/85 border-white/[0.12] text-[#A49DB0] hover:text-[#F7F2EA]'
                     }`}
                   >
                     <FlipHorizontal2 className="w-4 h-4" aria-hidden="true" />
@@ -231,22 +240,22 @@ export function LandingScreen({
             {/* Setup & Launch Column */}
             <div className="lg:col-span-5 space-y-6">
               <div className="space-y-3">
-                <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.15] text-[#F3F4F6] text-balance">
+                <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.15] text-[#F7F2EA] text-balance">
                   Meet someone new, face to face.
                 </h1>
-                <p className="text-sm sm:text-base text-[#8B929E] leading-relaxed">
+                <p className="text-sm sm:text-base text-[#A49DB0] leading-relaxed">
                   Tap Start to meet someone new. Live 1-on-1 video with instant skip and zero sign-up.
                 </p>
               </div>
 
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-xs text-[#8B929E]">
+                <div className="flex items-center justify-between text-xs text-[#A49DB0]">
                   <span>Interests (optional)</span>
                   {selectedInterests.length > 0 && (
                     <button
                       type="button"
                       onClick={onClearInterests}
-                      className="text-[#8B929E] hover:text-[#F3F4F6] transition-colors cursor-pointer"
+                      className="text-[#A49DB0] hover:text-[#F7F2EA] transition-colors cursor-pointer"
                     >
                       Clear
                     </button>
@@ -268,8 +277,8 @@ export function LandingScreen({
                         aria-pressed={isSelected}
                         className={`min-h-[40px] px-3.5 py-2 rounded-lg text-sm font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                           isSelected
-                            ? 'bg-emerald-500/15 border-emerald-500/60 text-emerald-300'
-                            : 'bg-[#13161B] border-white/[0.08] text-[#8B929E] hover:text-[#F3F4F6] hover:border-white/[0.16]'
+                            ? 'bg-amber-500/15 border-amber-500/60 text-amber-300'
+                            : 'bg-[#17131F] border-white/[0.08] text-[#A49DB0] hover:text-[#F7F2EA] hover:border-white/[0.16]'
                         }`}
                       >
                         {interest}
@@ -283,13 +292,13 @@ export function LandingScreen({
                 <button
                   type="button"
                   onClick={onStartCall}
-                  className="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-xl bg-[#10B981] hover:bg-[#059669] active:scale-[0.99] text-[#051B11] font-semibold text-base transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
+                  className="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-xl bg-[#E3C48D] hover:bg-[#D2AD6E] active:scale-[0.99] text-[#1E1508] font-semibold text-base transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
                 >
                   <Video className="w-4 h-4" aria-hidden="true" />
                   Start Video Chat
                 </button>
 
-                <div className="flex items-center gap-2 text-xs text-[#8B929E]">
+                <div className="flex items-center gap-2 text-xs text-[#A49DB0]">
                   <span>18+ only</span>
                   <span aria-hidden="true">·</span>
                   <span>Free &amp; anonymous</span>

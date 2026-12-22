@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
+import { CameraFilterPicker, type CameraFilter } from './components/CameraFilterPicker';
 import { GuidelinesGateModal } from './components/GuidelinesGateModal';
 import { LandingScreen } from './components/LandingScreen';
 import { ReportModal } from './components/ReportModal';
 import { SafetyModal } from './components/SafetyModal';
 import { VideoStage } from './components/VideoStage';
 import { useWebRTC } from './hooks/useWebRTC';
+import { useMakeupCamera } from './hooks/useMakeupCamera';
 import {
   GUIDELINES_STORAGE_KEY,
   INTERESTS_STORAGE_KEY,
@@ -47,6 +49,7 @@ export default function App() {
   );
   const [isSafetyOpen, setIsSafetyOpen] = useState<boolean>(false);
   const [isReportOpen, setIsReportOpen] = useState<boolean>(false);
+  const [cameraFilter, setCameraFilter] = useState<CameraFilter>('none');
 
   const {
     localStream,
@@ -71,13 +74,16 @@ export default function App() {
     nextPartner,
     endCall,
     submitReport,
+    setOutgoingVideoTrack,
   } = useWebRTC();
 
-  // Initialize camera/mic preview once guidelines are accepted
+  const displayStream = useMakeupCamera(localStream, cameraFilter);
+
   useEffect(() => {
-    if (!guidelinesAccepted || localStream || mediaError) return;
-    void initLocalMedia();
-  }, [guidelinesAccepted, initLocalMedia, localStream, mediaError]);
+    const processedTrack = displayStream?.getVideoTracks()[0] ?? null;
+    setOutgoingVideoTrack(processedTrack);
+    return () => setOutgoingVideoTrack(null);
+  }, [displayStream, setOutgoingVideoTrack]);
 
   // Support ?autostart=1 for immediate jump to active video stage
   useEffect(() => {
@@ -125,10 +131,12 @@ export default function App() {
   }, [selectedInterests, startCall]);
 
   return (
-    <div data-app-view={inCall ? 'call' : 'landing'}>
+    <div data-app-view={inCall ? 'call' : 'landing'} data-camera-filter={cameraFilter}>
+      <CameraFilterPicker value={cameraFilter} onChange={setCameraFilter} />
+
       {inCall ? (
         <VideoStage
-          localStream={localStream}
+          localStream={displayStream}
           remoteStream={remoteStream}
           status={status}
           durationSeconds={durationSeconds}
@@ -149,7 +157,7 @@ export default function App() {
         />
       ) : (
         <LandingScreen
-          localStream={localStream}
+          localStream={displayStream}
           isMicMuted={isMicMuted}
           isCameraOff={isCameraOff}
           isMirrored={isMirrored}

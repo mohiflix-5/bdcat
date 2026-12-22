@@ -180,10 +180,10 @@ export function VideoStage({
   const statusText = getConnectionStatusText(status, durationSeconds);
   const statusDotClass =
     status === 'connected'
-      ? 'bg-[#10B981]'
+      ? 'bg-[#E3C48D]'
       : status === 'error'
       ? 'bg-[#EF4444]'
-      : 'bg-[#8B929E]';
+      : 'bg-[#A49DB0]';
 
   const hasRemoteVideo =
     status === 'connected' && Boolean(remoteStream && remoteStream.getVideoTracks().length > 0);
@@ -193,10 +193,10 @@ export function VideoStage({
       ref={stageRef}
       data-testid="video-stage"
       data-call-status={status}
-      className="h-[100dvh] w-full overflow-hidden bg-[#0B0D10] relative select-none"
+      className="h-[100dvh] w-full overflow-hidden bg-[#0D0A12] relative select-none"
     >
       {/* Main Remote Stage */}
-      <div className="absolute inset-2 sm:inset-4 rounded-2xl overflow-hidden bg-[#13161B] border border-white/[0.08]">
+      <div className="absolute inset-2 sm:inset-4 rounded-2xl overflow-hidden bg-[#17131F] border border-white/[0.08]">
         <video
           ref={remoteVideoRef}
           autoPlay
@@ -212,18 +212,18 @@ export function VideoStage({
           <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-300">
             <div className="relative flex items-center justify-center w-24 h-24 mb-6">
               <span
-                className="absolute inset-0 rounded-full border border-emerald-500/30 animate-subtle-ping"
+                className="absolute inset-0 rounded-full border border-amber-500/30 animate-subtle-ping"
                 aria-hidden="true"
               />
-              <div className="w-16 h-16 rounded-full bg-[#0B0D10] border border-white/[0.08] flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full bg-[#0D0A12] border border-white/[0.08] flex items-center justify-center">
                 <BdcatLogo compact />
               </div>
             </div>
 
-            <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-[#F3F4F6] mb-1.5">
+            <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-[#F7F2EA] mb-1.5">
               {status === 'connecting' ? 'Connecting…' : 'Finding a match…'}
             </h2>
-            <p className="text-sm text-[#8B929E] max-w-xs">
+            <p className="text-sm text-[#A49DB0] max-w-xs">
               {status === 'connecting'
                 ? 'Setting up your video call.'
                 : 'Matching you with someone ready to talk.'}
@@ -233,20 +233,20 @@ export function VideoStage({
 
         {/* Stranger left state */}
         {status === 'partner_left' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#13161B]/95">
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#17131F]/95">
             <div className="w-14 h-14 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center mb-4">
-              <UserX className="w-6 h-6 text-[#8B929E]" aria-hidden="true" />
+              <UserX className="w-6 h-6 text-[#A49DB0]" aria-hidden="true" />
             </div>
-            <h2 className="text-xl font-semibold tracking-tight text-[#F3F4F6] mb-1.5">
+            <h2 className="text-xl font-semibold tracking-tight text-[#F7F2EA] mb-1.5">
               Stranger left
             </h2>
-            <p className="text-sm text-[#8B929E] mb-6">
+            <p className="text-sm text-[#A49DB0] mb-6">
               Tap Next to meet someone else.
             </p>
             <button
               type="button"
               onClick={onNext}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-[#051B11] text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#E3C48D] hover:bg-[#D2AD6E] text-[#1E1508] text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
             >
               <SkipForward className="w-4 h-4" aria-hidden="true" />
               Find Next Match
@@ -256,20 +256,20 @@ export function VideoStage({
 
         {/* Signaling error state */}
         {status === 'error' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#13161B]/95">
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#17131F]/95">
             <div className="w-14 h-14 rounded-full bg-red-500/10 border border-red-500/25 flex items-center justify-center mb-4">
               <AlertCircle className="w-6 h-6 text-[#EF4444]" aria-hidden="true" />
             </div>
-            <h2 className="text-xl font-semibold tracking-tight text-[#F3F4F6] mb-1.5">
+            <h2 className="text-xl font-semibold tracking-tight text-[#F7F2EA] mb-1.5">
               Connection issue
             </h2>
-            <p className="text-sm text-[#8B929E] max-w-sm mb-6">
+            <p className="text-sm text-[#A49DB0] max-w-sm mb-6">
               {signalingError ?? 'Could not connect right now. Please try again.'}
             </p>
             <button
               type="button"
               onClick={onNext}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-[#F3F4F6] text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-[#F7F2EA] text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               Try Again
@@ -292,13 +292,13 @@ export function VideoStage({
                 aria-hidden="true"
               />
               <span
-                className="text-xs sm:text-sm font-medium text-[#F3F4F6] tabular-nums truncate"
+                className="text-xs sm:text-sm font-medium text-[#F7F2EA] tabular-nums truncate"
                 aria-live="polite"
               >
                 {statusText}
               </span>
               {status === 'connected' && partnerInterests.length > 0 && (
-                <span className="hidden sm:inline text-xs text-[#8B929E] truncate">
+                <span className="hidden sm:inline text-xs text-[#A49DB0] truncate">
                   · {partnerInterests.slice(0, 2).join(', ')}
                 </span>
               )}
@@ -310,7 +310,7 @@ export function VideoStage({
             onClick={onOpenReport}
             aria-label="Report user"
             title="Report user"
-            className="min-h-[44px] min-w-[44px] rounded-xl text-[#F3F4F6]/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="min-h-[44px] min-w-[44px] rounded-xl text-[#F7F2EA]/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <Flag className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -326,7 +326,7 @@ export function VideoStage({
             transform: `translate3d(${pipOffset.x}px, ${pipOffset.y}px, 0)`,
           }}
           aria-label="Your camera preview (drag to reposition)"
-          className="absolute bottom-20 right-3 sm:bottom-24 sm:right-5 z-20 w-28 h-36 sm:w-44 sm:h-28 md:w-52 md:h-32 rounded-xl overflow-hidden bg-[#0B0D10] border border-white/[0.14] shadow-2xl touch-none cursor-grab active:cursor-grabbing"
+          className="absolute bottom-20 right-3 sm:bottom-24 sm:right-5 z-20 w-28 h-36 sm:w-44 sm:h-28 md:w-52 md:h-32 rounded-xl overflow-hidden bg-[#0D0A12] border border-white/[0.14] shadow-2xl touch-none cursor-grab active:cursor-grabbing"
         >
           {localStream && !isCameraOff && !mediaError ? (
             <video
@@ -340,7 +340,7 @@ export function VideoStage({
               }`}
             />
           ) : mediaError ? (
-            <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 p-2 text-center bg-[#0B0D10]">
+            <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 p-2 text-center bg-[#0D0A12]">
               <VideoOff className="w-4 h-4 text-[#EF4444]" aria-hidden="true" />
               <button
                 type="button"
@@ -348,13 +348,13 @@ export function VideoStage({
                   e.stopPropagation();
                   onRetryMedia();
                 }}
-                className="text-[11px] font-medium text-[#10B981] hover:underline cursor-pointer"
+                className="text-[11px] font-medium text-[#E3C48D] hover:underline cursor-pointer"
               >
                 Retry cam
               </button>
             </div>
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-[#8B929E] bg-[#0B0D10]">
+            <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-[#A49DB0] bg-[#0D0A12]">
               <VideoOff className="w-4 h-4" aria-hidden="true" />
               <span className="text-[11px]">Cam off</span>
             </div>
