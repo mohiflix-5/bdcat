@@ -42,7 +42,7 @@ export function CameraFilterPicker({ value, onChange }: CameraFilterPickerProps)
       </button>
 
       {isOpen && (
-        <div className="mt-2 w-[min( calc(100vw - 24px), 250px)] rounded-2xl border border-white/10 bg-[#11151B]/[.97] p-3 shadow-2xl backdrop-blur-xl">
+        <div className="mt-2 w-[250px] max-w-[calc(100vw-24px)] rounded-2xl border border-white/10 bg-[#11151B]/[.97] p-3 shadow-2xl backdrop-blur-xl">
           <div className="mb-2">
             <p className="text-sm font-semibold text-white">Camera effects</p>
             <p className="text-[11px] leading-relaxed text-slate-400">
