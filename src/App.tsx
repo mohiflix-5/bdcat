@@ -73,12 +73,6 @@ export default function App() {
     submitReport,
   } = useWebRTC();
 
-  // Initialize camera/mic preview once guidelines are accepted
-  useEffect(() => {
-    if (!guidelinesAccepted || localStream || mediaError) return;
-    void initLocalMedia();
-  }, [guidelinesAccepted, initLocalMedia, localStream, mediaError]);
-
   // Support ?autostart=1 for immediate jump to active video stage
   useEffect(() => {
     if (autostart) {
