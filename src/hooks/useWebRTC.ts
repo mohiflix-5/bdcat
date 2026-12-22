@@ -810,11 +810,10 @@ export function useWebRTC(): UseWebRTCReturn {
 
   const startCall = useCallback(
     async (interests: string[]) => {
-      if (!localStreamRef.current) {
-        const stream = await initLocalMedia();
-        if (!stream) {
-          return;
-        }
+      // initLocalMedia reuses a healthy stream and repairs a missing/ended one.
+      const stream = await initLocalMedia();
+      if (!stream) {
+        return;
       }
       setSignalingError(null);
       setStatus('searching');
