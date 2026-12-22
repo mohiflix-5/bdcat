@@ -54,6 +54,7 @@ export interface UseWebRTCReturn {
   enterCallStageDirectly: (interests: string[]) => void;
   nextPartner: () => Promise<void>;
   endCall: () => Promise<void>;
+  setOutgoingVideoTrack: (track: MediaStreamTrack | null) => void;
   submitReport: (
     reason: string,
     details: string
@@ -100,7 +101,8 @@ function classifyMediaError(err: unknown): MediaErrorState {
 
 export function useWebRTC(): UseWebRTCReturn {
   const selfUidRef = useRef<string>(createClientId());
-  const localStreamRef = useRef<MediaStream | null>(null);\n  const outgoingVideoTrackRef = useRef<MediaStreamTrack | null>(null);
+  const localStreamRef = useRef<MediaStream | null>(null);
+  const outgoingVideoTrackRef = useRef<MediaStreamTrack | null>(null);\n  const outgoingVideoTrackRef = useRef<MediaStreamTrack | null>(null);
   // Share one in-flight media request across effects, retries and the Start button.
   const mediaRequestRef = useRef<Promise<MediaStream | null> | null>(null);
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
@@ -348,7 +350,19 @@ export function useWebRTC(): UseWebRTCReturn {
     [facingMode, isCameraOff, isMicMuted]
   );
 
-  const setOutgoingVideoTrack = useCallback((track: MediaStreamTrack | null) => {\n    outgoingVideoTrackRef.current = track;\n    const pc = peerConnectionRef.current;\n    if (!pc || !track) return;\n    const sender = pc.getSenders().find((item) => item.track?.kind === 'video');\n    if (sender) void sender.replaceTrack(track).catch((error) => console.warn('Could not replace outgoing video track:', error));\n  }, []);\n\n  const toggleMic = useCallback(() => {
+  const setOutgoingVideoTrack = useCallback((track: MediaStreamTrack | null) => {\n    outgoingVideoTrackRef.current = track;\n    const pc = peerConnectionRef.current;\n    if (!pc || !track) return;\n    const sender = pc.getSenders().find((item) => item.track?.kind === 'video');\n    if (sender) void sender.replaceTrack(track).catch((error) => console.warn('Could not replace outgoing video track:', error));\n  }, []);\n\n  const setOutgoingVideoTrack = useCallback((track: MediaStreamTrack | null) => {
+    outgoingVideoTrackRef.current = track;
+    const pc = peerConnectionRef.current;
+    if (!pc || !track) return;
+    const sender = pc.getSenders().find((item) => item.track?.kind === 'video');
+    if (sender) {
+      void sender.replaceTrack(track).catch((error) =>
+        console.warn('Could not replace outgoing video track:', error)
+      );
+    }
+  }, []);
+
+  const toggleMic = useCallback(() => {
     setIsMicMuted((prev) => {
       const nextMuted = !prev;
       if (localStreamRef.current) {
@@ -479,11 +493,12 @@ export function useWebRTC(): UseWebRTCReturn {
       const incomingStream = new MediaStream();
 
       if (localStreamRef.current) {
-        localStreamRef.current.getTracks().forEach((track) => {
-          if (localStreamRef.current) {
-            pc.addTrack(track, localStreamRef.current);
-          }
-        });
+        localStreamRef.current.getAudioTracks().forEach((track) =>
+          pc.addTrack(track, localStreamRef.current!)
+        );
+        const videoTrack =
+          outgoingVideoTrackRef.current ?? localStreamRef.current.getVideoTracks()[0];
+        if (videoTrack) pc.addTrack(videoTrack, new MediaStream([videoTrack]));
       }
 
       pc.ontrack = (event) => {
@@ -907,5 +922,6 @@ export function useWebRTC(): UseWebRTCReturn {
     nextPartner,
     endCall,
     submitReport,
+    setOutgoingVideoTrack,
   };
 }
