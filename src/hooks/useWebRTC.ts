@@ -100,7 +100,7 @@ function classifyMediaError(err: unknown): MediaErrorState {
 
 export function useWebRTC(): UseWebRTCReturn {
   const selfUidRef = useRef<string>(createClientId());
-  const localStreamRef = useRef<MediaStream | null>(null);
+  const localStreamRef = useRef<MediaStream | null>(null);\n  const outgoingVideoTrackRef = useRef<MediaStreamTrack | null>(null);
   // Share one in-flight media request across effects, retries and the Start button.
   const mediaRequestRef = useRef<Promise<MediaStream | null> | null>(null);
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
@@ -348,7 +348,7 @@ export function useWebRTC(): UseWebRTCReturn {
     [facingMode, isCameraOff, isMicMuted]
   );
 
-  const toggleMic = useCallback(() => {
+  const setOutgoingVideoTrack = useCallback((track: MediaStreamTrack | null) => {\n    outgoingVideoTrackRef.current = track;\n    const pc = peerConnectionRef.current;\n    if (!pc || !track) return;\n    const sender = pc.getSenders().find((item) => item.track?.kind === 'video');\n    if (sender) void sender.replaceTrack(track).catch((error) => console.warn('Could not replace outgoing video track:', error));\n  }, []);\n\n  const toggleMic = useCallback(() => {
     setIsMicMuted((prev) => {
       const nextMuted = !prev;
       if (localStreamRef.current) {
