@@ -133,26 +133,6 @@ export default function App() {
   return (
     <div data-app-view={inCall ? 'call' : 'landing'} data-camera-filter={cameraFilter}>
       <style>{`
-        [data-camera-filter="soft-glam"] video[aria-label="Local camera preview"],
-        [data-camera-filter="soft-glam"] div[aria-label^="Your camera preview"] video {
-          filter: brightness(1.08) contrast(1.04) saturate(1.16) sepia(.035);
-        }
-        [data-camera-filter="rosy-glow"] video[aria-label="Local camera preview"],
-        [data-camera-filter="rosy-glow"] div[aria-label^="Your camera preview"] video {
-          filter: brightness(1.08) sepia(.10) hue-rotate(-9deg) saturate(1.28);
-        }
-        [data-camera-filter="golden-glam"] video[aria-label="Local camera preview"],
-        [data-camera-filter="golden-glam"] div[aria-label^="Your camera preview"] video {
-          filter: brightness(1.07) sepia(.18) saturate(1.24) contrast(1.04);
-        }
-        [data-camera-filter="k-beauty"] video[aria-label="Local camera preview"],
-        [data-camera-filter="k-beauty"] div[aria-label^="Your camera preview"] video {
-          filter: brightness(1.12) saturate(1.12) contrast(.94);
-        }
-        [data-camera-filter="rose-matte"] video[aria-label="Local camera preview"],
-        [data-camera-filter="rose-matte"] div[aria-label^="Your camera preview"] video {
-          filter: brightness(1.04) sepia(.12) hue-rotate(-12deg) saturate(1.08) contrast(1.08);
-        }
         [data-camera-filter="bright"] video[aria-label="Local camera preview"],
         [data-camera-filter="bright"] div[aria-label^="Your camera preview"] video {
           filter: brightness(1.14) contrast(1.06) saturate(1.18);
