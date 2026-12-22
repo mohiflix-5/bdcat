@@ -74,9 +74,18 @@ export default function App() {
     nextPartner,
     endCall,
     submitReport,
+    setOutgoingVideoTrack,
   } = useWebRTC();
 
-  const displayStream = useMakeupCamera(localStream, cameraFilter);\n\n  useEffect(() => {\n    const processedTrack = displayStream?.getVideoTracks()[0] ?? null;\n    setOutgoingVideoTrack(processedTrack);\n    return () => setOutgoingVideoTrack(null);\n  }, [displayStream, setOutgoingVideoTrack]);
+  const displayStream = useMakeupCamera(localStream, cameraFilter);
+
+  useEffect(() => {
+    const processedTrack = displayStream?.getVideoTracks()[0] ?? null;
+    setOutgoingVideoTrack(processedTrack);
+    return () => setOutgoingVideoTrack(null);
+  }, [displayStream, setOutgoingVideoTrack]);
+
+  useEffect(() => {\n    const processedTrack = displayStream?.getVideoTracks()[0] ?? null;\n    setOutgoingVideoTrack(processedTrack);\n    return () => setOutgoingVideoTrack(null);\n  }, [displayStream, setOutgoingVideoTrack]);
 
   // Support ?autostart=1 for immediate jump to active video stage
   useEffect(() => {
