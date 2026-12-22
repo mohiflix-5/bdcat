@@ -56,7 +56,7 @@ export function CameraFilterPicker({ value, onChange }: CameraFilterPickerProps)
           <div className="mb-2">
             <p className="text-sm font-semibold text-white">Makeup-inspired looks</p>
             <p className="text-[11px] leading-relaxed text-slate-400">
-              Soft colour and glow effects on your preview.
+              Face-tracked makeup appears in your preview and is sent to the person on the call.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2 max-h-[min(58vh,390px)] overflow-y-auto pr-0.5">
